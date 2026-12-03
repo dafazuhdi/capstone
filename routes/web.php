@@ -72,6 +72,9 @@ Route::middleware(['auth', 'role:asisten'])->prefix('asisten')->name('asisten.')
     Route::get('/presensi', [Asisten\PresensiController::class, 'index'])->name('presensi');
     Route::post('/presensi/token', [Asisten\PresensiController::class, 'token'])->name('presensi.token');
     Route::post('/presensi', [Asisten\PresensiController::class, 'simpan'])->name('presensi.simpan');
+    Route::post('/pertemuan', [Asisten\PresensiController::class, 'storePertemuan'])->name('pertemuan.store');
+    Route::put('/pertemuan/{pertemuan}', [Asisten\PresensiController::class, 'updatePertemuan'])->name('pertemuan.update');
+    Route::delete('/pertemuan/{pertemuan}', [Asisten\PresensiController::class, 'destroyPertemuan'])->name('pertemuan.destroy');
 
     Route::get('/tugas', [Asisten\TugasController::class, 'index'])->name('tugas');
     Route::get('/tugas/create', [Asisten\TugasController::class, 'create'])->name('tugas.create');

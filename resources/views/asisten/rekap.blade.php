@@ -86,7 +86,7 @@
                     <label class="block text-xs font-bold text-[#303b50] mb-1.5">
                         Format Dokumen Hasil Cetak <span class="text-rose-500">*</span>
                     </label>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-2 gap-2">
                         <label class="p-2 rounded-xl border border-[#dce2ea] text-center text-xs font-bold cursor-pointer hover:bg-[#f8fafc] flex items-center justify-center gap-1.5">
                             <input type="radio" name="format" value="pdf" checked class="text-[#1d4ed8]">
                             <span>PDF</span>
@@ -94,10 +94,6 @@
                         <label class="p-2 rounded-xl border border-[#dce2ea] text-center text-xs font-bold cursor-pointer hover:bg-[#f8fafc] flex items-center justify-center gap-1.5">
                             <input type="radio" name="format" value="xlsx" class="text-[#1d4ed8]">
                             <span>Excel</span>
-                        </label>
-                        <label class="p-2 rounded-xl border border-[#dce2ea] text-center text-xs font-bold cursor-pointer hover:bg-[#f8fafc] flex items-center justify-center gap-1.5">
-                            <input type="radio" name="format" value="csv" class="text-[#1d4ed8]">
-                            <span>CSV</span>
                         </label>
                     </div>
                 </div>

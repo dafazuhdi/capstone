@@ -153,8 +153,7 @@ class LaboranController extends Controller
 
         $mataPraktikumList = MataPraktikum::orderBy('kode')->get();
 
-        $kelasTersedia = Kelas::with(['mataPraktikum', 'dosen'])
-            ->whereNull('asisten_id')
+        $kelasTersedia = Kelas::with(['mataPraktikum', 'dosen', 'asisten'])
             ->when($mataPraktikumId, fn ($q) => $q->where('mata_praktikum_id', $mataPraktikumId))
             ->orderBy('hari')
             ->orderBy('jam_mulai')

@@ -40,23 +40,6 @@
                     <a href="{{ route('asisten.kelola-data', ['tab' => $kode]) }}" class="px-4 py-1.5 rounded-xl {{ $tab === $kode ? 'bg-[#1d4ed8] text-white font-bold' : 'hover:bg-[#f1f5f9] text-[#64748b] font-semibold' }} text-xs transition">{{ $label }}</a>
                 @endforeach
             </div>
-
-            <!-- Import / Export -->
-            <div class="flex items-center gap-2">
-                <form method="POST" action="{{ route('asisten.praktikan.import') }}" enctype="multipart/form-data" class="flex items-center gap-2" x-data>
-                    @csrf
-                    <select name="kelas" class="px-2 py-1.5 rounded-xl border border-[#e2e8f0] text-xs">@foreach($daftar as $k)<option value="{{ $k->id }}" @selected($kelasId === $k->id)>{{ $k->label() }}</option>@endforeach</select>
-                    <input type="file" name="berkas" accept=".csv,.xlsx" class="hidden" x-ref="f" @change="$el.form.submit()">
-                    <button type="button" @click="$refs.f.click()" class="px-3 py-1.5 rounded-xl border border-[#e2e8f0] hover:bg-[#f8fafc] text-xs font-semibold text-[#475569] transition flex items-center gap-1.5" title="Kolom: NIM, Nama, Email, WhatsApp, Angkatan">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                    <span>Import CSV/Excel</span>
-                </button>
-                </form>
-            </div>
         </div>
 
         <!-- Filter Bar -->

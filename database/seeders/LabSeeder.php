@@ -89,6 +89,7 @@ class LabSeeder extends Seeder
             'ap' => Modul::create(['mata_praktikum_id' => $ap->id, 'nomor' => 6, 'judul' => 'Sorting & Searching']),
             'rpl' => Modul::create(['mata_praktikum_id' => $rpl->id, 'nomor' => 4, 'judul' => 'Use Case & Activity Diagram']),
         ];
+        Modul::ensureDefaultModules();
 
         $mk = fn ($mp, $nama, $asistenKey, $hari, $mulai, $selesai, $ruang) => Kelas::create([
             'mata_praktikum_id' => $mp->id, 'nama' => $nama, 'dosen_id' => $dosen->id, 'asisten_id' => $asisten[$asistenKey]->id,

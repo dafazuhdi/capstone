@@ -19,7 +19,7 @@ class RekapController extends Controller
         $daftar = $this->kelasSaya($request);
         $type = array_key_exists($request->query('type'), RekapService::JENIS) ? $request->query('type') : 'presensi';
         $session = in_array($request->query('session'), ['full', 'mid', 'last'], true) ? $request->query('session') : 'full';
-        $format = in_array($request->query('format'), ['pdf', 'xlsx', 'csv'], true) ? $request->query('format') : 'pdf';
+        $format = in_array($request->query('format'), ['pdf', 'xlsx'], true) ? $request->query('format') : 'pdf';
 
         return [$daftar, $this->kelasTerpilih($request, $daftar), $type, $session, $format];
     }

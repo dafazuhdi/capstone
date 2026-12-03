@@ -34,9 +34,9 @@
                     <label class="block text-xs font-bold text-[#303b50] mb-1.5">
                         Mata Praktikum & Kelas <span class="text-rose-500">*</span>
                     </label>
-                    <select name="kelas" required class="w-full py-2.5 px-3.5 text-xs font-bold text-[#172033] rounded-xl border border-[#dce2ea] bg-white focus:outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 transition">
+                    <select name="kelas" id="kelas-select" required class="w-full py-2.5 px-3.5 text-xs font-bold text-[#172033] rounded-xl border border-[#dce2ea] bg-white focus:outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 transition">
                         @foreach($daftar as $k)
-                            <option value="{{ $k->id }}" @selected((int) old('kelas', request('kelas')) === $k->id)>{{ $k->label() }}</option>
+                            <option value="{{ $k->id }}" data-mp="{{ $k->mata_praktikum_id }}" @selected((int) old('kelas', request('kelas')) === $k->id)>{{ $k->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -46,11 +46,11 @@
                     <label class="block text-xs font-bold text-[#303b50] mb-1.5">
                         Modul Praktikum <span class="text-rose-500">*</span>
                     </label>
-                    <select name="modul" required class="w-full py-2.5 px-3.5 text-xs font-bold text-[#172033] rounded-xl border border-[#dce2ea] bg-white focus:outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 transition">
+                    <select name="modul" id="modul-select" required class="w-full py-2.5 px-3.5 text-xs font-bold text-[#172033] rounded-xl border border-[#dce2ea] bg-white focus:outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 transition">
                         @foreach($modul as $mp => $items)
-                            <optgroup label="{{ $mp }}">
+                            <optgroup label="{{ $mp }}" data-mp="{{ $items->first()->mata_praktikum_id }}">
                                 @foreach($items as $m)
-                                    <option value="{{ $m->id }}" @selected((int) old('modul') === $m->id)>{{ $m->label() }}</option>
+                                    <option value="{{ $m->id }}" data-mp="{{ $m->mata_praktikum_id }}" @selected((int) old('modul') === $m->id)>{{ $m->label() }}</option>
                                 @endforeach
                             </optgroup>
                         @endforeach
@@ -161,4 +161,42 @@
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const kelasSelect = document.getElementById('kelas-select');
+    const modulSelect = document.getElementById('modul-select');
+    if (!kelasSelect || !modulSelect) return;
+
+    function filterModul() {
+        const selectedOption = kelasSelect.options[kelasSelect.selectedIndex];
+        const mpId = selectedOption ? selectedOption.getAttribute('data-mp') : null;
+        let firstValid = null;
+        let currentValid = false;
+
+        modulSelect.querySelectorAll('optgroup').forEach(group => {
+            const match = group.getAttribute('data-mp') === mpId;
+            group.hidden = !match;
+            group.disabled = !match;
+        });
+
+        modulSelect.querySelectorAll('option').forEach(opt => {
+            const match = opt.getAttribute('data-mp') === mpId;
+            opt.hidden = !match;
+            opt.disabled = !match;
+            if (match) {
+                if (!firstValid) firstValid = opt;
+                if (opt.selected) currentValid = true;
+            }
+        });
+
+        if (!currentValid && firstValid) {
+            firstValid.selected = true;
+        }
+    }
+
+    kelasSelect.addEventListener('change', filterModul);
+    filterModul();
+});
+</script>
 @endsection

@@ -5,6 +5,71 @@
 ])
 
 @section('content')
+<style>
+    @page {
+        margin: 10mm 12mm;
+    }
+    @media print {
+        html, body {
+            height: auto !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+        }
+        body > div,
+        main {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+        aside, header, .print\:hidden {
+            display: none !important;
+        }
+        #dokumen-laporan {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+        }
+        #dokumen-laporan .ttd-section {
+            margin-top: 1.5rem !important;
+            padding-top: 0.75rem !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        #dokumen-laporan .ttd-space {
+            height: 3.5rem !important;
+        }
+        #dokumen-laporan .meta-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+    }
+    @media print and (orientation: landscape) {
+        #dokumen-laporan .kop-surat {
+            padding-bottom: 0.5rem !important;
+        }
+        #dokumen-laporan .judul-laporan {
+            margin-top: 0.75rem !important;
+            margin-bottom: 0.75rem !important;
+        }
+        #dokumen-laporan .meta-box {
+            margin-bottom: 0.75rem !important;
+            padding: 0.625rem 0.875rem !important;
+        }
+        #dokumen-laporan .ttd-section {
+            margin-top: 1rem !important;
+            padding-top: 0.5rem !important;
+        }
+        #dokumen-laporan .ttd-space {
+            height: 2.75rem !important;
+        }
+    }
+</style>
 <div class="space-y-6">
     <!-- Top Action Bar (Print & Export) -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
@@ -33,17 +98,14 @@
             <a href="{{ route(($role ?? 'asisten').'.rekap.unduh', ['type' => $type, 'kelas' => $kelas->id, 'session' => $session, 'format' => 'xlsx']) }}" class="px-3.5 py-2 rounded-xl border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] text-[#172033] text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                 <span>Unduh Excel</span>
             </a>
-            <a href="{{ route(($role ?? 'asisten').'.rekap.unduh', ['type' => $type, 'kelas' => $kelas->id, 'session' => $session, 'format' => 'csv']) }}" class="px-3.5 py-2 rounded-xl border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] text-[#172033] text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                <span>CSV</span>
-            </a>
         </div>
     </div>
 
     <!-- Official Paper Document (Figma node 44:1355) -->
-    <div class="bg-white rounded-3xl border border-[#e2e8f0] shadow-md p-8 sm:p-12 max-w-5xl mx-auto print:shadow-none print:border-none print:p-0">
+    <div id="dokumen-laporan" class="bg-white rounded-3xl border border-[#e2e8f0] shadow-md p-8 sm:p-12 max-w-5xl mx-auto print:shadow-none print:border-none print:p-0">
         
         <!-- Kop Surat Resmi Kampus -->
-        <div class="text-center pb-4 border-b-4 border-double border-[#172033]">
+        <div class="kop-surat text-center pb-4 border-b-4 border-double border-[#172033]">
             <div class="text-xs uppercase tracking-widest font-extrabold text-[#64748b]">Kementerian Pendidikan Tinggi, Sains, dan Teknologi</div>
             <div class="text-base sm:text-lg uppercase font-black text-[#172033] tracking-wide mt-0.5">Universitas Trunojoyo Madura · Fakultas Teknik</div>
             <div class="text-sm font-bold text-[#1d4ed8]">Program Studi Sistem Informasi — Laboratorium Praktikum Komputer</div>
@@ -51,7 +113,7 @@
         </div>
 
         <!-- Judul Laporan -->
-        <div class="text-center my-6">
+        <div class="judul-laporan text-center my-6">
             <h2 class="text-base sm:text-lg font-black uppercase tracking-wider text-[#172033]">
                 {{ $laporan['judul'] }}
             </h2>
@@ -61,7 +123,7 @@
         </div>
 
         <!-- Metadata Tabel Info -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-[#334155] mb-6 p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
+        <div class="meta-box grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-[#334155] mb-6 p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
             <div>
                 <div class="flex"><span class="w-32 font-bold">Mata Praktikum</span>: {{ $kelas->mataPraktikum->nama }} ({{ $kelas->mataPraktikum->kode }})</div>
                 <div class="flex mt-1"><span class="w-32 font-bold">Kelas / Sesi</span>: Kelas {{ $kelas->nama }} ({{ $kelas->hariNama() }}, {{ $kelas->jamLabel() }} WIB)</div>
@@ -101,11 +163,11 @@
         </div>
 
         <!-- Tanda Tangan Pengesahan -->
-        <div class="mt-12 pt-6 grid grid-cols-2 text-xs text-[#172033] text-center">
+        <div class="ttd-section mt-12 pt-6 grid grid-cols-2 text-xs text-[#172033] text-center">
             <div>
                 <div>Mengetahui,</div>
                 <div class="font-bold">Dosen Pengampu Mata Kuliah</div>
-                <div class="h-20 flex items-center justify-center text-xs text-[#94a3b8] italic">
+                <div class="ttd-space h-20 flex items-center justify-center text-xs text-[#94a3b8] italic">
                     (Tanda Tangan & Cap Digital)
                 </div>
                 <div class="font-black text-sm text-[#172033] underline">{{ $kelas->dosen?->name }}</div>
@@ -115,7 +177,7 @@
             <div>
                 <div>Bangkalan, {{ now()->translatedFormat('j F Y') }}</div>
                 <div class="font-bold">Asisten Laboratorium Praktikum</div>
-                <div class="h-20 flex items-center justify-center text-xs text-[#94a3b8] italic">
+                <div class="ttd-space h-20 flex items-center justify-center text-xs text-[#94a3b8] italic">
                     (Tanda Tangan Asisten)
                 </div>
                 <div class="font-black text-sm text-[#172033] underline">{{ $kelas->asisten?->name }}</div>

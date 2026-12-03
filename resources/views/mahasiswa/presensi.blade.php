@@ -54,24 +54,61 @@
 
     <!-- Check-In Banner & Token Box -->
     @if($sesiAktif)
-    <div class="p-6 rounded-2xl bg-gradient-to-r from-[#12358d] to-[#1d4ed8] text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#12358d] to-[#1d4ed8] text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-6 border border-blue-400/30">
         <div class="space-y-1 text-center md:text-left">
-            <div class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold tracking-wider uppercase">
-                Sesi Sedang Dibuka
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold tracking-wider uppercase border border-emerald-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Sesi Check-In Sedang Dibuka</span>
             </div>
-            <h3 class="text-lg font-bold text-white">Check-In Presensi Pertemuan {{ $sesiAktif->nomor }}</h3>
+            <h3 class="text-base sm:text-lg font-bold text-white">Check-In Presensi Pertemuan {{ $sesiAktif->nomor }}</h3>
             <p class="text-xs text-[#dbe7ff] max-w-lg">
-                {{ $sesiAktif->kelas->mataPraktikum->nama }} · {{ $sesiAktif->modul ? $sesiAktif->modul->label() : $sesiAktif->materi }} · Asisten: {{ $sesiAktif->kelas->asisten?->name }}. Masukkan kode token 6-digit yang diberikan di ruang lab.
+                {{ $sesiAktif->kelas->label() }} · {{ $sesiAktif->modul ? $sesiAktif->modul->label() : ($sesiAktif->materi ?: 'Sesi Pertemuan') }} · Asisten: {{ $sesiAktif->kelas->asisten?->name ?? '-' }}. Masukkan kode token 6-digit dari asisten praktikum.
             </p>
         </div>
 
         <form method="POST" action="{{ route('mahasiswa.presensi.checkin') }}" class="flex items-center gap-2 w-full md:w-auto">
             @csrf
             <input type="text" name="token" maxlength="6" required autocomplete="off" placeholder="KODE TOKEN" value="{{ old('token') }}"
-                   class="px-4 py-2.5 rounded-xl bg-white text-[#172033] font-bold text-center tracking-widest text-sm uppercase placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#facc15] w-full md:w-44">
+                   class="px-4 py-2.5 rounded-xl bg-white text-[#172033] font-bold text-center tracking-widest text-sm uppercase placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#facc15] w-full md:w-44 shadow-inner">
             <button type="submit"
-                    class="px-5 py-2.5 rounded-xl bg-[#facc15] hover:bg-[#eab308] text-[#12358d] font-bold text-xs transition shadow-sm shrink-0">
-                Verifikasi
+                    class="px-5 py-2.5 rounded-xl bg-[#facc15] hover:bg-[#eab308] text-[#12358d] font-bold text-xs transition shadow-md shrink-0">
+                Verifikasi & Hadir
+            </button>
+        </form>
+    </div>
+    @elseif(isset($sesiSelesai) && $sesiSelesai)
+    <div class="p-4 sm:p-5 rounded-2xl bg-[#ecfdf5] border border-[#a7f3d0] text-[#065f46] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+                <h4 class="text-xs sm:text-sm font-extrabold text-[#065f46]">Anda Sudah Check-In pada Pertemuan {{ $sesiSelesai->nomor }}</h4>
+                <p class="text-xs text-[#047857] mt-0.5">{{ $sesiSelesai->kelas->label() }} · Kehadiran Anda telah tercatat dan diverifikasi asisten lab.</p>
+            </div>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-white text-[#059669] border border-emerald-300 shrink-0">
+            Status: Hadir ✓
+        </span>
+    </div>
+    @else
+    <div class="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+                <h4 class="text-xs sm:text-sm font-bold text-[#172033]">Check-In Presensi Praktikum</h4>
+                <p class="text-xs text-[#758197] mt-0.5">Diberikan kode token oleh asisten di ruang lab? Masukkan 6 karakter kode di sini untuk check-in mandiri.</p>
+            </div>
+        </div>
+        <form method="POST" action="{{ route('mahasiswa.presensi.checkin') }}" class="flex items-center gap-2 w-full sm:w-auto">
+            @csrf
+            <input type="text" name="token" maxlength="6" required autocomplete="off" placeholder="KODE TOKEN" value="{{ old('token') }}"
+                   class="px-3.5 py-2 rounded-xl bg-[#f8fafc] border border-[#dce2ea] text-[#172033] font-bold text-center tracking-widest text-xs uppercase placeholder:text-[#94a3b8] focus:outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 w-full sm:w-36">
+            <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-bold text-xs transition shadow-sm shrink-0">
+                Check-In
             </button>
         </form>
     </div>
@@ -110,12 +147,18 @@
                     @forelse($riwayat as $r)
                         <tr class="hover:bg-[#f8fafc] transition">
                             <td class="py-3.5 px-4 font-bold text-[#172033]">Pertemuan {{ $r->pertemuan->nomor }}</td>
-                            <td class="py-3.5 px-4 text-[#64748b]">{{ $r->pertemuan->tanggal->translatedFormat('d M Y') }}</td>
-                            <td class="py-3.5 px-4 font-medium text-[#172033]">{{ $r->pertemuan->materi }}</td>
+                            <td class="py-3.5 px-4 text-[#64748b]">{{ $r->pertemuan->tanggal ? $r->pertemuan->tanggal->translatedFormat('d M Y') : '-' }}</td>
+                            <td class="py-3.5 px-4 font-medium text-[#172033]">{{ $r->pertemuan->modul ? 'Modul '.$r->pertemuan->modul->nomor.': '.$r->pertemuan->modul->judul : ($r->pertemuan->materi ?: 'Pertemuan '.$r->pertemuan->nomor) }}</td>
                             <td class="py-3.5 px-4 text-[#64748b]">{{ $r->presensi?->checkin_at ? $r->presensi->checkin_at->format('H.i').' WIB' : '-' }}</td>
                             <td class="py-3.5 px-4">
-                                @php $st = $r->presensi?->status ?? 'alpha'; @endphp
-                                <x-badge :type="['hadir' => 'success', 'izin' => 'warning', 'sakit' => 'info', 'alpha' => 'danger'][$st]">{{ $st === 'izin' ? 'Izin (Disetujui)' : ucfirst($st) }}</x-badge>
+                                @if($r->presensi)
+                                    @php $st = $r->presensi->status; @endphp
+                                    <x-badge :type="['hadir' => 'success', 'izin' => 'warning', 'sakit' => 'info', 'alpha' => 'danger'][$st] ?? 'neutral'">{{ $st === 'izin' ? 'Izin (Disetujui)' : ucfirst($st) }}</x-badge>
+                                @elseif($r->pertemuan->tanggal && $r->pertemuan->tanggal->isFuture())
+                                    <x-badge type="neutral">Akan Datang</x-badge>
+                                @else
+                                    <x-badge type="danger">Alpha</x-badge>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 text-right text-[#64748b]">{{ $r->presensi?->verifikator?->name ?? '-' }}</td>
                         </tr>

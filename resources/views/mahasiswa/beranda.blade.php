@@ -35,6 +35,32 @@
         </div>
     </div>
 
+    <!-- Check-In Banner saat Sesi Aktif Dibuka Asisten -->
+    @if($sesiPresensiAktif)
+    <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#12358d] to-[#1d4ed8] text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-6 border border-blue-400/30">
+        <div class="space-y-1 text-center md:text-left">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold tracking-wider uppercase border border-emerald-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Sesi Check-In Sedang Dibuka</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white">Check-In Presensi Pertemuan {{ $sesiPresensiAktif->nomor }}</h3>
+            <p class="text-xs text-[#dbe7ff] max-w-lg">
+                {{ $sesiPresensiAktif->kelas->label() }} · {{ $sesiPresensiAktif->modul ? $sesiPresensiAktif->modul->label() : ($sesiPresensiAktif->materi ?: 'Sesi Pertemuan') }} · Asisten: {{ $sesiPresensiAktif->kelas->asisten?->name ?? '-' }}. Masukkan kode token 6-digit dari asisten praktikum.
+            </p>
+        </div>
+
+        <form method="POST" action="{{ route('mahasiswa.presensi.checkin') }}" class="flex items-center gap-2 w-full md:w-auto">
+            @csrf
+            <input type="text" name="token" maxlength="6" required autocomplete="off" placeholder="KODE TOKEN" value="{{ old('token') }}"
+                   class="px-4 py-2.5 rounded-xl bg-white text-[#172033] font-bold text-center tracking-widest text-sm uppercase placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#facc15] w-full md:w-44 shadow-inner">
+            <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-[#facc15] hover:bg-[#eab308] text-[#12358d] font-bold text-xs transition shadow-md shrink-0">
+                Check-In
+            </button>
+        </form>
+    </div>
+    @endif
+
     <!-- 4 Stats Cards (Figma node 30:51) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Kehadiran -->

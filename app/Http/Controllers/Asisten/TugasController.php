@@ -35,6 +35,7 @@ class TugasController extends Controller
 
     public function create(Request $request)
     {
+        Modul::ensureDefaultModules();
         $daftar = $this->kelasSaya($request);
         $modul = Modul::whereIn('mata_praktikum_id', $daftar->pluck('mata_praktikum_id'))->with('mataPraktikum')->orderBy('mata_praktikum_id')->orderBy('nomor')->get()->groupBy(fn ($m) => $m->mataPraktikum->nama);
 

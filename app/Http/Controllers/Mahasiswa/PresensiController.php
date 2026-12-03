@@ -20,45 +20,115 @@ class PresensiController extends Controller
         $daftar = $this->kelasSaya($request);
         $kelas = $this->kelasTerpilih($request, $daftar);
 
+        // Cari sesi yang tokennya sedang dibuka dan mahasiswa belum check-in hadir
         $sesiAktif = Pertemuan::with(['kelas.mataPraktikum', 'kelas.asisten', 'modul'])
-            ->whereIn('kelas_id', $daftar->pluck('id'))->whereNotNull('token')->where('token_expires_at', '>', now())
-            ->whereDoesntHave('presensi', fn ($q) => $q->where('user_id', $user->id))->first();
+            ->whereIn('kelas_id', $daftar->pluck('id'))
+            ->whereNotNull('token')
+            ->where('token_expires_at', '>', now())
+            ->whereDoesntHave('presensi', fn ($q) => $q->where('user_id', $user->id)->where('status', 'hadir')->whereNotNull('checkin_at'))
+            ->first();
+
+        // Cari sesi aktif yang sudah berhasil di-checkin mahasiswa
+        $sesiSelesai = Pertemuan::with(['kelas.mataPraktikum', 'modul'])
+            ->whereIn('kelas_id', $daftar->pluck('id'))
+            ->whereNotNull('token')
+            ->where('token_expires_at', '>', now())
+            ->whereHas('presensi', fn ($q) => $q->where('user_id', $user->id)->where('status', 'hadir')->whereNotNull('checkin_at'))
+            ->first();
 
         $riwayat = collect();
         $ringkas = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0, 'total' => 0, 'persen' => 0];
         if ($kelas) {
-            $pertemuan = $nilai->pertemuanBerjalan($kelas);
-            $presensi = Presensi::with('verifikator')->where('user_id', $user->id)->whereIn('pertemuan_id', $pertemuan->pluck('id'))->get()->keyBy('pertemuan_id');
+            // Tampilkan semua sesi pertemuan kelas agar sesi yang di-checkin selalu terlihat
+            $pertemuan = $kelas->pertemuan()->with(['modul'])->orderBy('nomor')->get();
+
+            $presensi = Presensi::with('verifikator')
+                ->where('user_id', $user->id)
+                ->whereIn('pertemuan_id', $pertemuan->pluck('id'))
+                ->get()
+                ->keyBy('pertemuan_id');
+
             $riwayat = $pertemuan->map(fn ($p) => (object) ['pertemuan' => $p, 'presensi' => $presensi->get($p->id)]);
+
             foreach (['hadir', 'izin', 'sakit'] as $s) {
                 $ringkas[$s] = $presensi->where('status', $s)->count();
             }
-            $ringkas['alpha'] = $pertemuan->count() - $ringkas['hadir'] - $ringkas['izin'] - $ringkas['sakit'] + $presensi->where('status', 'alpha')->count();
+            $ringkas['alpha'] = $pertemuan->count() - $ringkas['hadir'] - $ringkas['izin'] - $ringkas['sakit'];
             $ringkas['total'] = $pertemuan->count();
             $ringkas['persen'] = $ringkas['total'] ? round($ringkas['hadir'] / $ringkas['total'] * 100, 1) : 0;
         }
 
-        return view('mahasiswa.presensi', compact('daftar', 'kelas', 'sesiAktif', 'riwayat', 'ringkas'));
+        return view('mahasiswa.presensi', compact('daftar', 'kelas', 'sesiAktif', 'sesiSelesai', 'riwayat', 'ringkas'));
     }
 
     public function checkin(Request $request)
     {
-        $data = $request->validate(['token' => ['required', 'string', 'size:6']], ['token.required' => 'Kode token wajib diisi.', 'token.size' => 'Kode token terdiri dari 6 karakter.']);
-        $user = $request->user();
+        $data = $request->validate([
+            'token' => ['required', 'string', 'min:4', 'max:10'],
+        ], [
+            'token.required' => 'Kode token check-in wajib diisi.',
+            'token.min' => 'Kode token check-in minimal 6 karakter.',
+        ]);
 
-        $pertemuan = Pertemuan::whereIn('kelas_id', $user->kelasDiikuti()->pluck('kelas.id'))
-            ->where('token', strtoupper($data['token']))->where('token_expires_at', '>', now())->first();
+        $user = $request->user();
+        $token = strtoupper(trim($data['token']));
+
+        // Cari sesi pertemuan yang memiliki token aktif ini
+        $pertemuan = Pertemuan::with(['kelas.mataPraktikum', 'kelas.asisten'])
+            ->where('token', $token)
+            ->where('token_expires_at', '>', now())
+            ->first();
 
         if (! $pertemuan) {
-            return back()->withInput()->with('error', 'Kode token tidak valid atau sudah kedaluwarsa.');
-        }
-        if (Presensi::where('pertemuan_id', $pertemuan->id)->where('user_id', $user->id)->exists()) {
-            return back()->with('error', 'Anda sudah tercatat pada pertemuan ini.');
+            // Cek apakah token pernah dibuat tapi sudah kedaluwarsa
+            $expired = Pertemuan::where('token', $token)->first();
+            if ($expired && $expired->token_expires_at && $expired->token_expires_at->isPast()) {
+                return back()->withInput()->with('error', "Kode check-in \"{$token}\" sudah kedaluwarsa. Silakan minta asisten lab untuk membuat kode baru.");
+            }
+
+            return back()->withInput()->with('error', 'Kode check-in tidak valid. Pastikan 6 karakter kode yang dimasukkan sesuai dengan yang diberikan asisten.');
         }
 
-        Presensi::create(['pertemuan_id' => $pertemuan->id, 'user_id' => $user->id, 'status' => 'hadir', 'checkin_at' => now(), 'verifikator_id' => $pertemuan->kelas->asisten_id]);
-        ActivityLog::catat($user, 'presensi', 'Check-In Presensi', $user->name.' check-in pertemuan '.$pertemuan->nomor.'.', $pertemuan->kelas_id);
+        // Cek apakah mahasiswa terdaftar di kelas praktikum ini
+        $terdaftar = $user->kelasDiikuti()->where('kelas.id', $pertemuan->kelas_id)->exists()
+            || $user->kelasDiikuti()->where('kelas_id', $pertemuan->kelas_id)->exists();
 
-        return redirect()->route('mahasiswa.presensi', ['kelas' => $pertemuan->kelas_id])->with('success', 'Presensi pertemuan '.$pertemuan->nomor.' berhasil diverifikasi.');
+        if (! $terdaftar) {
+            return back()->withInput()->with('error', "Anda tidak terdaftar sebagai praktikan di {$pertemuan->kelas->label()}.");
+        }
+
+        // Cek apakah mahasiswa sudah melakukan presensi HADIR pada sesi ini
+        $sudah = Presensi::where('pertemuan_id', $pertemuan->id)
+            ->where('user_id', $user->id)
+            ->where('status', 'hadir')
+            ->whereNotNull('checkin_at')
+            ->first();
+
+        if ($sudah) {
+            $waktu = $sudah->checkin_at ? $sudah->checkin_at->format('H.i').' WIB' : 'sebelumnya';
+            return back()->with('info', "Anda sudah tercatat presensi (Hadir) pada Pertemuan {$pertemuan->nomor} ({$pertemuan->kelas->label()}) pada pukul {$waktu}.");
+        }
+
+        // Catat atau perbarui presensi menjadi hadir
+        Presensi::updateOrCreate(
+            ['pertemuan_id' => $pertemuan->id, 'user_id' => $user->id],
+            [
+                'status' => 'hadir',
+                'checkin_at' => now(),
+                'verifikator_id' => $pertemuan->kelas->asisten_id,
+                'catatan' => 'Check-in mandiri via token '.$token,
+            ]
+        );
+
+        ActivityLog::catat(
+            $user,
+            'presensi',
+            'Check-In Presensi Mandiri',
+            "{$user->name} ({$user->identifier}) berhasil check-in pada Pertemuan {$pertemuan->nomor} ({$pertemuan->kelas->label()}).",
+            $pertemuan->kelas_id
+        );
+
+        return redirect()->route('mahasiswa.presensi', ['kelas' => $pertemuan->kelas_id])
+            ->with('success', "Check-in berhasil! Kehadiran Anda pada Pertemuan {$pertemuan->nomor} ({$pertemuan->kelas->label()}) telah tercatat.");
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pertemuan;
 use App\Services\MahasiswaService;
 use App\Services\NilaiService;
 use Illuminate\Http\Request;
@@ -59,6 +60,14 @@ class BerandaController extends Controller
             }
         }
 
+        // Cari sesi check-in yang sedang dibuka oleh asisten untuk kelas yang diikuti mahasiswa (belum check-in hadir)
+        $sesiPresensiAktif = Pertemuan::with(['kelas.mataPraktikum', 'kelas.asisten', 'modul'])
+            ->whereIn('kelas_id', $kelasList->pluck('id'))
+            ->whereNotNull('token')
+            ->where('token_expires_at', '>', now())
+            ->whereDoesntHave('presensi', fn ($q) => $q->where('user_id', $user->id)->where('status', 'hadir')->whereNotNull('checkin_at'))
+            ->first();
+
         return view('mahasiswa.beranda', [
             'namaDepan' => Str::of($user->name)->before(' '),
             'hadir' => $hadir, 'total' => $total, 'hadirPersen' => $hadirPersen,
@@ -66,6 +75,7 @@ class BerandaController extends Controller
             'nilaiSementara' => $nilaiSementara, 'predikat' => $predikat,
             'terdekat' => $terdekat, 'pekanIni' => $pekanIni, 'rentangPekan' => $mhs->rentangPekan(),
             'tabel' => $tabel, 'grafik' => $grafik, 'sesiAktif' => $kelasList->isNotEmpty(),
+            'sesiPresensiAktif' => $sesiPresensiAktif,
         ]);
     }
 }

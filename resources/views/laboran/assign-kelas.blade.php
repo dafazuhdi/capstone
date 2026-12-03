@@ -36,8 +36,8 @@
         <!-- Form Penugasan Baru -->
         <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm p-6 space-y-4">
             <div>
-                <h2 class="text-sm font-bold text-[#172033]">Tambah Penugasan Kelas</h2>
-                <p class="text-xs text-[#758197] mt-0.5">Pilih asisten aktif dan satu atau lebih kelas yang belum memiliki asisten.</p>
+                <h2 class="text-sm font-bold text-[#172033]">Tugaskan Kelas ke Asisten</h2>
+                <p class="text-xs text-[#758197] mt-0.5">Pilih asisten aktif dan satu atau lebih kelas. Kelas yang sudah memiliki asisten akan dialihkan ke asisten yang dipilih.</p>
             </div>
 
             <form method="GET" action="{{ route('laboran.assign.kelas') }}" class="pt-1">
@@ -63,19 +63,24 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-[#172033] mb-1.5">Pilih Kelas Praktikum Tersedia</label>
+                    <label class="block text-xs font-bold text-[#172033] mb-1.5">Pilih Kelas Praktikum</label>
                     @if($kelasTersedia->isEmpty())
                         <div class="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs text-[#758197]">
-                            Semua kelas praktikum sudah memiliki asisten.
+                            Belum ada kelas praktikum tersedia.
                         </div>
                     @else
                         <div class="max-h-64 overflow-y-auto space-y-2 border border-[#e2e8f0] rounded-xl p-3 bg-[#f8fafc]">
                             @foreach($kelasTersedia as $k)
                                 <label class="flex items-start gap-2.5 p-2 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#1d4ed8] cursor-pointer transition">
                                     <input type="checkbox" name="kelas_ids[]" value="{{ $k->id }}" class="mt-0.5 rounded border-[#cbd5e1] text-[#1d4ed8]">
-                                    <div class="text-xs">
+                                    <div class="text-xs flex-1">
                                         <div class="font-bold text-[#172033]">{{ $k->label() }}</div>
                                         <div class="text-[11px] text-[#64748b]">{{ $k->hariNama() }}, {{ $k->jamLabel() }} · {{ $k->ruangNama() }}</div>
+                                        @if($k->asisten)
+                                            <div class="text-[11px] text-amber-600 mt-0.5">⚠ Saat ini: {{ $k->asisten->name }}</div>
+                                        @else
+                                            <div class="text-[11px] text-emerald-600 mt-0.5">✓ Belum ada asisten</div>
+                                        @endif
                                     </div>
                                 </label>
                             @endforeach
@@ -83,7 +88,7 @@
                     @endif
                 </div>
 
-                <button type="submit" @disabled($kelasTersedia->isEmpty() || $asistens->isEmpty())
+                <button type="submit" @disabled($asistens->isEmpty())
                         class="w-full px-4 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] disabled:bg-[#94a3b8] text-white text-xs font-bold transition shadow-sm">
                     Tugaskan Kelas ke Asisten
                 </button>

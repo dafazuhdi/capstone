@@ -52,38 +52,6 @@
             color="amber" />
     </div>
 
-    <div x-data="{ open: false }">
-    <!-- Students at Risk Alert Notice -->
-    <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                    <line x1="12" y1="9" x2="12" y2="13"/>
-                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
-            </div>
-            <div>
-                <h4 class="text-xs font-bold text-[#92400e]">Praktikan Perlu Perhatian Khusus ({{ $data ? $data['risiko']->count() : 0 }} Mahasiswa)</h4>
-                <p class="text-xs text-[#b45309] mt-0.5">
-                    Mahasiswa dengan persentase kehadiran mendekati batas {{ config('lab.kehadiran_minimum') }}% atau belum mengumpulkan 2+ tugas modul.
-                </p>
-            </div>
-        </div>
-        <button type="button" @click="open = !open" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0 shadow-sm">
-            Lihat Mahasiswa
-        </button>
-    </div>
-    <div x-show="open" x-cloak class="mt-3 p-4 rounded-2xl bg-white border border-amber-200 text-xs space-y-1.5">
-        @forelse(($data['risiko'] ?? collect()) as $r)
-            <div class="flex items-center justify-between"><span class="font-bold text-[#172033]">{{ $r['user']->name }} <span class="font-mono text-[10px] text-[#758197]">{{ $r['user']->identifier }}</span></span>
-            <span class="text-[#b45309]">Kehadiran {{ number_format($r['kehadiran']['persen'], 1, ',', '.') }}%, {{ $r['kosong'] }} tugas belum dikumpulkan</span></div>
-        @empty
-            <p class="text-[#758197]">Tidak ada praktikan yang perlu perhatian khusus.</p>
-        @endforelse
-    </div>
-    </div>
-
     <!-- Grade Distribution & Class Performance Table -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Grade Distribution Chart -->
